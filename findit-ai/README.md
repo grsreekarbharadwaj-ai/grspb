@@ -22,6 +22,16 @@ npm.cmd run dev --prefix frontend
 
 Open `http://localhost:5173`. The API runs at `http://localhost:4000`.
 
+For production, run `npm start` from the project root. It builds the React app and starts the Express server on `PORT`, serving the UI and API from one origin.
+
+## Public deployment
+
+- Docker: `docker build -t findit-ai .` then `docker run -p 4000:4000 -e JWT_SECRET=replace-me findit-ai`
+- Render: use the included `render.yaml`
+- LAN: open `http://10.20.16.228:4000` from devices on the same network
+
+Set `JWT_SECRET` in production and set `GEMINI_API_KEY` when Gemini credentials are available.
+
 ## Demo administrator
 
 - Email: `admin@findit.ai`

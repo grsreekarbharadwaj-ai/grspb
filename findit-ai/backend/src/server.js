@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import path from 'node:path';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { db, publicItem } from './db.js';
 import { scoreItems, matchStatus, generateQuestions } from './matcher.js';
@@ -21,7 +22,9 @@ if (!db.prepare('SELECT id FROM users WHERE email=?').get('admin@findit.ai')) {
 const app = express();
 const port = Number(process.env.PORT || 4000);
 const secret = process.env.JWT_SECRET || 'development-only-change-this-secret';
-const uploadDir = path.resolve(process.cwd(), 'backend', 'uploads');
+const backendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const uploadDir = path.join(backendDir, 'uploads');
+const frontendDir = path.resolve(backendDir, '..', 'frontend', 'dist');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
@@ -188,4 +191,12 @@ app.post('/api/recovery/:matchId/complete', auth, (req, res) => {
   res.json({ status: 'Successfully Recovered' });
 });
 
-app.listen(port, () => console.log(`FindIt AI API running on http://localhost:${port}`));
+if (fs.existsSync(frontendDir)) {
+  app.use(express.static(frontendDir));
+  app.get('*splat', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/uploads/')) return next();
+    res.sendFile(path.join(frontendDir, 'index.html'));
+  });
+}
+
+app.listen(port, '0.0.0.0', () => console.log(`FindIt AI running on http://0.0.0.0:${port}`));
